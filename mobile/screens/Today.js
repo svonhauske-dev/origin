@@ -643,12 +643,14 @@ export default function Today({ user, onSignOut, justOnboarded = false, onTrialS
   const lastWidgetPayload = useRef(null);
   useEffect(() => {
     if (loading || !isToday) return;
-    const payload = buildNextDose({ slotDefs, ctx, getSuppsForSlot, isChecked, getSlotTime, todayKey });
+    // eatingWindowClose isn't in ctx, but it decides whether the widget should
+    // still offer to OPEN the window (a closed window can't be reopened).
+    const payload = buildNextDose({ slotDefs, ctx, getSuppsForSlot, isChecked, getSlotTime, todayKey, eatingWindowClose: eatingWindowCloses[dk] || null });
     const str = JSON.stringify(payload);
     if (str === lastWidgetPayload.current) return;
     lastWidgetPayload.current = str;
     writeNextDose(payload);
-  }, [loading, isToday, dk, checked, scheduleMode, scheduleConfig, effectivePillTime, slotOffsets, supps, protocols, eatingWindowOpens, adaptiveEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [loading, isToday, dk, checked, scheduleMode, scheduleConfig, effectivePillTime, slotOffsets, supps, protocols, eatingWindowOpens, eatingWindowCloses, adaptiveEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Drain quick-log taps the widget queued while the app was closed. The widget
   // can't reach Supabase (deferred reconcile), so it appends taps to the App
@@ -665,7 +667,7 @@ export default function Today({ user, onSignOut, justOnboarded = false, onTrialS
     try {
       const byDate = {};
       for (const e of pending) {
-        if (!e || !e.date || !e.slot || !Array.isArray(e.suppIds)) continue;
+        if (!e || !e.date || !Array.isArray(e.suppIds)) continue; // slot is absent for window taps
         (byDate[e.date] ||= []).push(e);
       }
       for (const [date, entries] of Object.entries(byDate)) {
@@ -676,19 +678,43 @@ export default function Today({ user, onSignOut, justOnboarded = false, onTrialS
         }
         // Union: server row + anything already in memory for that date + taps.
         const merged = { ...(row?.checked || {}), ...sliceForDay(checked, date) };
+        let pill = pillTimes[date] || (row?.pill_time ? row.pill_time.slice(0, 5) : null);
+        let ewo = eatingWindowOpens[date] || (row?.eating_window_open ? row.eating_window_open.slice(0, 5) : null);
+        const ewc = eatingWindowCloses[date] || (row?.eating_window_close ? row.eating_window_close.slice(0, 5) : null);
+        let anchorSet = false;
+        let windowSet = false;
         for (const e of entries) {
+          // A widget tap isn't always "check these off". 'start_day' / 'open_window'
+          // carry the same side effect as the in-app CTAs (startDay /
+          // openEatingWindow): they stamp the anchor or window-open time that every
+          // downstream slot time cascades from. Applying only the checkmarks leaves
+          // the day un-anchored — the bug behind "TAKE marked my meds but never
+          // started my day". Never overwrite a time already recorded for that day.
+          const kind = e.kind || 'take';
+          if (kind === 'start_day' && !pill) { pill = e.at; anchorSet = true; }
+          if (kind === 'open_window' && !ewo && !ewc) { ewo = e.at; windowSet = true; }
           for (const suppId of e.suppIds) {
             const k = makeCheckKey(date, e.slot, suppId);
             const on = merged[k] === true || (merged[k] && typeof merged[k] === 'object' && merged[k].checked);
             if (!on) merged[k] = { checked: true, at: e.at };
           }
         }
-        const pill = pillTimes[date] || (row?.pill_time ? row.pill_time.slice(0, 5) : null);
-        const ewo = eatingWindowOpens[date] || (row?.eating_window_open ? row.eating_window_open.slice(0, 5) : null);
-        const ewc = eatingWindowCloses[date] || (row?.eating_window_close ? row.eating_window_close.slice(0, 5) : null);
         const payload = { user_id: user.id, log_date: date, pill_time: pill, eating_window_open: ewo, eating_window_close: ewc, checked: merged };
         await dbUpsertLog(payload, token());
         setChecked((c) => ({ ...c, ...merged })); // reflect in UI + widget
+        if (anchorSet) setPillTimes((p) => ({ ...p, [date]: pill }));
+        if (windowSet) setEatingWindowOpens((m) => ({ ...m, [date]: ewo }));
+        // Reminder TIMES are anchor/window-relative — same rule as the autosave
+        // effect. Starting the day from the widget has to regenerate the queue, or
+        // that day's reminders keep the times of a day that never started. Stamping
+        // lastRecomputedSched also stops the autosave from repeating it.
+        if (anchorSet || windowSet) {
+          const schedKey = `${pill}|${ewo}|${ewc}`;
+          if (date === dateKey(TODAY) && global.localStorage.getItem('reminders_enabled') === '1' && lastRecomputedSched.current[date] !== schedKey) {
+            lastRecomputedSched.current[date] = schedKey;
+            recomputeNotifications().catch(() => {});
+          }
+        }
       }
       clearPendingLogs();
     } finally {
