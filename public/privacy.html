@@ -63,7 +63,7 @@
   <div class="wrap">
     <div class="wordmark">Origin</div>
     <h1>Privacy Policy</h1>
-    <p class="eff">Effective July 6, 2026</p>
+    <p class="eff">Effective August 12, 2026</p>
 
     <p>Origin (&ldquo;the app&rdquo;) is a personal supplement and medication tracker. This policy explains what we collect and why.</p>
 
@@ -74,6 +74,7 @@
       <li><strong>A user identifier</strong> associated with your account.</li>
       <li><strong>Product-analytics events</strong> &mdash; which features you use and screens you view, tied to your account identifier, to understand usage and improve the app.</li>
       <li><strong>A push token</strong> &mdash; if you turn on reminders, a device push token so we can send your dose and refill notifications.</li>
+      <li><strong>Apple Health data</strong> &mdash; only if you connect Apple Health, and only these three types, read-only: sleep analysis, heart rate variability (HRV), and resting heart rate. See the section below.</li>
     </ul>
     <p>We do <strong>not</strong> collect location, contacts, photos, or advertising identifiers, and we do <strong>not</strong> use your data for advertising or track you across other apps or websites.</p>
 
@@ -83,11 +84,17 @@
     <h2>Where it&rsquo;s stored</h2>
     <p>Your account and tracking data are stored securely with our backend provider (Supabase) over encrypted connections (HTTPS). Your sign-in token is stored locally on your device. When reminders are enabled, your schedule and push token are stored on our server so notifications can be delivered to your device via Apple Push Notification service.</p>
 
+    <h2>Apple Health</h2>
+    <p>Connecting Apple Health is optional, and Origin works fully without it. If you connect it, Origin requests <strong>read-only</strong> access to three data types: sleep analysis, heart rate variability (HRV), and resting heart rate. Origin never writes anything to Apple Health.</p>
+    <p>This data is read on your device and used only to show your recovery alongside your protocol &mdash; last night&rsquo;s sleep next to your daily check-in, and sleep, HRV, and resting-heart-rate trends in Insights. <strong>Health data is never sent to our servers, never sent to our analytics provider, never used for advertising or marketing, and never sold or shared with third parties.</strong> It appears outside your device only if you choose to generate a protocol PDF for your doctor &mdash; that file is created on your device, and you decide who receives it.</p>
+    <p>You can revoke Origin&rsquo;s access at any time in the iOS Health app (Sharing &rarr; Apps), and Origin will simply stop showing those numbers.</p>
+
     <h2>Sharing</h2>
     <p>We do not sell your data. We share it only with providers acting on our behalf to run the app: <strong>Supabase</strong> (storing and serving your data), <strong>PostHog</strong> (product analytics), and <strong>Apple / Expo</strong> (delivering push notifications). We do not share your data with any other third parties.</p>
+    <p>Origin also lets you send one of your protocols to another Origin user by email address. That happens only when you choose to send it, and it shares just that protocol &mdash; the supplements and schedule it contains &mdash; not your logs, check-ins, or Health data.</p>
 
     <h2>Your choices</h2>
-    <p>You can edit or delete your supplements and data in the app at any time. To delete your account and associated data, contact us at the email below.</p>
+    <p>You can edit or delete your supplements and data in the app at any time. You can delete your account and all associated data directly in the app, under <strong>Settings &rarr; Account &rarr; Delete account</strong> &mdash; this removes your logs, supplements, protocols, schedule, and profile from our servers, and cannot be undone. You can also contact us at the email below and we&rsquo;ll do it for you.</p>
 
     <h2>Children</h2>
     <p>Origin is not directed to children under 13.</p>

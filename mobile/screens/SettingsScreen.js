@@ -22,6 +22,7 @@ const BUILD_NUMBER = Constants.expoConfig?.ios?.buildNumber || '';
 // Public privacy-policy URL — required in-app and in App Store Connect by
 // Guideline 5.1.1(i).
 const PRIVACY_URL = 'https://origin-protocol.vercel.app/privacy.html';
+const TERMS_URL = 'https://origin-protocol.vercel.app/terms.html';
 
 // RN port of src/components/SettingsScreen.jsx (batch 1): Main + Account views +
 // sign-out confirm. Schedule sub-view (ScheduleTab) and Notifications (push =
@@ -215,6 +216,7 @@ export default function SettingsScreen({
             />
           ) : null}
           <ConfigRow ix={healthSupported ? '05' : '04'} label="privacy" onPress={() => Linking.openURL(PRIVACY_URL)} />
+          <ConfigRow ix={healthSupported ? '06' : '05'} label="terms" onPress={() => Linking.openURL(TERMS_URL)} />
           {__DEV__ ? (
             <ConfigRow ix="dev" label="dev · pro" value={isPro ? 'ON' : 'OFF'} onPress={toggleDevPro} />
           ) : null}

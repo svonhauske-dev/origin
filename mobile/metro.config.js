@@ -1,41 +1,29 @@
 // Metro config for the Origin mobile (Expo) app.
 //
-// KEYSTONE OF THE "DON'T TOUCH THE WEB APP" STRATEGY:
-// The mobile app shares the web app's pure-JS logic (config.js, lib/time.js,
-// lib/adherence.js, design-system token VALUES) by READING it from ../src
-// through the in-project `shared` symlink (→ ../src). We never copy or edit
-// those files. The `shared` → ../src import alias is handled in babel.config.js
-// (babel-plugin-module-resolver).
-//
-// React / React Native always resolve from THIS project's node_modules
-// (nodeModulesPaths), so there is no duplicate-React risk — the shared files
-// are pure logic and import no framework code.
+// Mobile is SELF-CONTAINED. It used to read the web app's pure-JS logic out of
+// ../src through a `shared` symlink; that was forked into `mobile/core/` on
+// June 29, 2026 and the symlink removed. The `shared/...` import specifier still
+// exists, but babel.config.js now aliases it to ./core — so nothing here needs to
+// watch ../src or follow symlinks, and the web frontend can be deleted without
+// breaking the build.
 
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('path');
 
 const projectRoot = __dirname;
-const webSrc = path.resolve(projectRoot, '..', 'src'); // the web app's shared logic (read-only)
 
 const config = getDefaultConfig(projectRoot);
-
-// Watch ../src so the shared files (reached via the `mobile/shared` symlink)
-// are crawlable and hot-reload.
-config.watchFolders = [webSrc];
 
 // Resolve dependencies only from the mobile project's node_modules.
 config.resolver.nodeModulesPaths = [path.resolve(projectRoot, 'node_modules')];
 
-// Follow the `mobile/shared` symlink into ../src.
-config.resolver.unstable_enableSymlinks = true;
-
-// SDK 53 ships an OLD Hermes (hermesc, LLVM 8.0.0svn) that does NOT support ES
+// SDK 53 shipped an OLD Hermes (hermesc, LLVM 8.0.0svn) that did NOT support ES
 // private class fields (`#x`). Metro's default `hermes-stable` transform profile
 // leaves private syntax in (assuming Hermes handles it) → hermesc/runtime errors
 // "private properties are not supported". Forcing the `default` profile makes
-// Babel fully transpile private fields away before Hermes sees them. Affects the
-// JS bundle only (no native rebuild needed); the device Hermes engine has the
-// same limitation, so this fixes runtime too.
+// Babel fully transpile private fields away before Hermes sees them. Kept on SDK
+// 54 because it's bundle-only (no native rebuild) and the app is verified on it —
+// revisit only with a full on-device pass, never right before a submission build.
 config.transformer.unstable_transformProfile = 'default';
 
 module.exports = config;
