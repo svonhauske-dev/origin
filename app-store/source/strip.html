@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* One 9240×2868 strip = 7 App Store frames of 1320×2868, cut afterwards.
+   Terminal Achromatic: canvas #0D0D0D, white ink, grey secondary, success green #5FE090. */
+*{box-sizing:border-box;margin:0}
+html,body{width:9240px;height:2868px;background:#0D0D0D;overflow:hidden}
+body{position:relative;font-family:"JetBrains Mono",monospace;color:#A0A0A0}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:110px 110px}
+.cap{position:absolute;top:170px;width:1140px;z-index:5}
+.cap .k{font:500 40px "JetBrains Mono",monospace;color:#7A7A7A;margin-bottom:34px;letter-spacing:.02em}
+.cap h1{font:700 142px/1.0 "Space Grotesk",sans-serif;color:#fff;letter-spacing:-.035em}
+.cap h1 em{font-style:normal;color:#5FE090}
+.phone{position:absolute;z-index:3;padding:24px;background:linear-gradient(145deg,#3a3a3c,#141414 40%,#2a2a2c);border-radius:150px;box-shadow:0 0 0 3px #4a4a4c inset,0 80px 160px #000c,0 0 0 2px #000}
+.phone .scr{position:relative;border-radius:126px;overflow:hidden;background:#000}
+.phone .scr img{display:block;width:100%;height:100%}
+.phone .btn{position:absolute;width:10px;background:#2c2c2e;border-radius:6px}
+.mk{position:absolute}
+.call{position:absolute;z-index:8;border:3px solid #fff;background-repeat:no-repeat;box-shadow:0 50px 120px #000e,0 0 0 14px #0D0D0D}
+.lab{position:absolute;z-index:9;background:#0D0D0D;padding:22px 30px;border-left:5px solid #5FE090;box-shadow:0 30px 80px #000c;font:500 36px/1.35 "JetBrains Mono",monospace;color:#fff;white-space:nowrap}
+.lab span{color:#7A7A7A}
+svg.lead{position:absolute;inset:0;z-index:7;pointer-events:none}
+.bars{position:absolute;left:0;right:0;bottom:0;height:330px;display:flex;align-items:flex-end;gap:14px;padding:0 0 70px 0;z-index:1;opacity:.9}
+.bars i{flex:1;background:#fff;opacity:.16}
+.bars i.g{background:#5FE090;opacity:.55}
+</style></head><body>
+<div class="grid"></div>
+<div class="bars" id="bars"></div>
+<svg class="lead" id="lead" width="9240" height="2868"></svg>
+<div id="root"></div>
+<script>
+const W=1320,SW=1320,SH=2868;
+// crop boxes in full-res screenshot px: [x,y,w,h]
+const P=[
+ {img:"01-home",k:"// daily protocol",cap:"Your protocol,<br>beautifully<br><em>organized.</em>",ph:{x:250,y:860,s:.70,r:-4},
+  call:{src:[51,806,1217,395],x:50,y:1480,s:.80},lab:{x:60,y:1300,t:"set one anchor —<br><span>the whole day cascades</span>"}},
+ {img:"02-insights",k:"// adherence",cap:"See what you<br><em>actually</em> take.",ph:{x:1320+300,y:900,s:.66,r:5},
+  call:{src:[51,733,1217,414],x:1320+40,y:1950,s:.88}},
+ {img:"03-checkin",k:"// one-tap check-in",cap:"Track how you<br><em>feel,</em> not just<br>what you take.",ph:{x:2640+120,y:1060,s:.66,r:-5},
+  call:{src:[51,1434,1217,303],x:2640+220,y:2080,s:.82},lab:{x:2640+560,y:1900,t:"rough → great<br><span>seconds, not a form</span>"}},
+ {img:"04-pattern",k:"// patterns",cap:"Find where<br>your day <em>slips.</em>",ph:{x:3960+380,y:820,s:.68,r:4},
+  call:{src:[51,1523,1217,255],x:3960+60,y:1880,s:.86}},
+ {img:"05-guidance",k:"// timing guidance",cap:"Know what to<br><em>space apart.</em>",ph:{x:5280+150,y:860,s:.68,r:-3},
+  call:{src:[51,755,1217,545],x:5280+260,y:1820,s:.80}},
+ {img:"06-pdf",k:"// doctor report",cap:"Hand your doctor<br>a <em>clean</em> report.",ph:{x:6600+330,y:900,s:.66,r:5},
+  call:{src:[96,717,1128,351],x:6600+40,y:1960,s:.90}},
+ {img:"07-widget",k:"// home-screen widget",cap:"Your next dose,<br><em>one tap</em> away.",ph:{x:7920+300,y:1330,s:.62,r:-4},
+  call:{src:[96,287,1128,526],x:7920+110,y:660,s:.92},lab:{x:7920+560,y:1180,t:"TAKE logs it<br><span>without opening the app</span>"}},
+];
+const DY=[-120,-170,-110,-130,-150,-160,-60], DS=[.04,.05,.04,.04,.04,.05,.04];
+const DX=[-50,-90,0,-150,0,-130,0];
+P.forEach((p,i)=>{p.ph.x+=DX[i];p.ph.y+=DY[i];p.call.y+=DY[i];if(p.lab)p.lab.y+=DY[i];p.ph.s+=DS[i];if(i<3)p.k="";});
+const root=document.getElementById("root");
+let html="";
+P.forEach((p,i)=>{
+  const x0=i*W, sw=SW*p.ph.s, sh=SH*p.ph.s;
+  html+=`<div class="cap" style="left:${x0+110}px">${p.k?`<div class="k">${p.k}</div>`:""}<h1>${p.cap}</h1></div>`;
+  html+=`<div class="phone" style="left:${p.ph.x}px;top:${p.ph.y}px;transform:rotate(${p.ph.r}deg)">
+    <div class="btn" style="left:-8px;top:${sh*.18}px;height:${sh*.05}px"></div>
+    <div class="btn" style="left:-8px;top:${sh*.26}px;height:${sh*.08}px"></div>
+    <div class="btn" style="right:-8px;top:${sh*.24}px;height:${sh*.11}px"></div>
+    <div class="scr" style="width:${sw}px;height:${sh}px"><img src="shots/${p.img}.png">
+      <div class="mk" id="m${i}" style="left:${(p.call.src[0]+p.call.src[2]/2)*p.ph.s}px;top:${(p.call.src[1]+p.call.src[3]/2)*p.ph.s}px"></div></div></div>`;
+  let [cx,cy,cw,ch]=p.call.src; const PAD=40; cx=Math.max(0,cx-PAD); cy-=PAD; cw=Math.min(SW-cx,cw+2*PAD); ch+=2*PAD; const s=p.call.s;
+  html+=`<div class="call" id="c${i}" style="left:${p.call.x}px;top:${p.call.y}px;width:${cw*s}px;height:${ch*s}px;background-image:url(shots/${p.img}.png);background-size:${SW*s}px ${SH*s}px;background-position:-${cx*s}px -${cy*s}px"></div>`;
+  if(p.lab) html+=`<div class="lab" style="left:${p.lab.x}px;top:${p.lab.y}px">${p.lab.t}</div>`;
+});
+root.innerHTML=html;
+// adherence-style bars across the whole strip, climbing and turning green toward the end
+let s=7,b="";const N=300;
+for(let i=0;i<N;i++){s=s*16807%2147483647;const r=(s%1000)/1000;const t=i/N;const h=34+t*58+r*22;const g=r<0.25+t*0.6;b+=`<i class="${g?"g":""}" style="height:${Math.min(100,h)}%"></i>`}
+document.getElementById("bars").innerHTML=b;
+// leader lines: from the callout's nearest edge to the marker inside the (rotated) phone
+function lead(){
+  let svg="";
+  P.forEach((p,i)=>{
+    const m=document.getElementById("m"+i).getBoundingClientRect(), c=document.getElementById("c"+i).getBoundingClientRect();
+    const mx=m.left, my=m.top;
+    const cx=Math.max(c.left,Math.min(mx,c.right)), cy=my<c.top?c.top:(my>c.bottom?c.bottom:(c.top+c.bottom)/2);
+    const ex=(mx>=c.left&&mx<=c.right)?mx:(mx<c.left?c.left:c.right);
+    svg+=`<line x1="${ex}" y1="${cy}" x2="${mx}" y2="${my}" stroke="#fff" stroke-width="3" stroke-dasharray="10 10"/><circle cx="${mx}" cy="${my}" r="16" fill="#0D0D0D" stroke="#fff" stroke-width="4"/><circle cx="${mx}" cy="${my}" r="6" fill="#5FE090"/>`;
+  });
+  document.getElementById("lead").innerHTML=svg;
+}
+Promise.all([...document.images].map(im=>im.complete?1:new Promise(r=>im.onload=r))).then(()=>document.fonts.ready).then(lead);
+</script></body></html>
