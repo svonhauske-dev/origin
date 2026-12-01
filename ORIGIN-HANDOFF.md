@@ -1162,7 +1162,7 @@ Real debt that exists in the codebase and DB. Not blocking, but worth tracking s
 **Cleared in the Aug 12 App Store readiness pass:**
 - ✅ `mobile/metro.config.js` no longer watches `../src` or enables symlink resolution — dead since the June 29 fork into `mobile/core/`, and a landmine for the day the web frontend is deleted.
 - ✅ Widget/app version drift now fixed by `mobile/scripts/sync-widget-version.js` (wired to `eas-build-post-install`) instead of a "remember to check this before every build" note.
-- ✅ `NSHealthUpdateUsageDescription` removed — Origin requests `toShare: []` and has no HealthKit write path.
+- ⚠️ `NSHealthUpdateUsageDescription` was removed Aug 12 (Origin requests `toShare: []`, no write path) — **REVERSED Dec 1:** Apple rejected build 28 with ITMS-90683 because the HealthKit library references write APIs; the key is required even if never requested. Restored with honest copy ("Origin never writes to Apple Health…") in `ios/Origin/Info.plist` + `app.json`. Never remove it again.
 - ✅ iPad (`TARGETED_DEVICE_FAMILY "1,2"`) dropped to iPhone-only.
 
 **Config legacy (code change needed):**

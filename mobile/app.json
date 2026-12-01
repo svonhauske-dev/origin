@@ -24,7 +24,8 @@
         ]
       },
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSHealthUpdateUsageDescription": "Origin never writes to Apple Health. It only reads sleep, HRV, and resting heart rate to show alongside your protocol."
       },
       "privacyManifests": {
         "NSPrivacyAccessedAPITypes": [
