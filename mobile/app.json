@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.origin-protocol",
-      "buildNumber": "26",
+      "buildNumber": "27",
       "appleTeamId": "G8PH2D8N52",
       "entitlements": {
         "com.apple.security.application-groups": [
